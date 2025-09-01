@@ -31,9 +31,7 @@ class _CheckConflictScreenState extends State<CheckConflictScreen> {
         : "As a skincare expert, tell me if there is any ingredient or usage conflict between these two skincare products: '$product1' and '$product2'. Explain clearly and briefly. Respond in a friendly tone.";
 
     final url = Uri.parse('https://api.openai.com/v1/chat/completions');
-    const apiKey =
-        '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'; // Replace this
-
+    const apiKey = "";
     try {
       final response = await http.post(
         url,
@@ -41,12 +39,14 @@ class _CheckConflictScreenState extends State<CheckConflictScreen> {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $apiKey',
         },
-        body: utf8.encode(jsonEncode({
-          "model": "gpt-3.5-turbo",
-          "messages": [
-            {"role": "user", "content": prompt}
-          ]
-        })),
+        body: utf8.encode(
+          jsonEncode({
+            "model": "gpt-3.5-turbo",
+            "messages": [
+              {"role": "user", "content": prompt},
+            ],
+          }),
+        ),
       );
 
       if (response.statusCode == 200) {
@@ -68,79 +68,80 @@ class _CheckConflictScreenState extends State<CheckConflictScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xffF0E8E6),
+      appBar: AppBar(
+        centerTitle: true,
         backgroundColor: const Color(0xffF0E8E6),
-        appBar: AppBar(
-          centerTitle: true,
-          backgroundColor: const Color(0xffF0E8E6),
-          title: Text("Check for conflicts screen"),
-        ),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    const Text("Language: "),
-                    const SizedBox(width: 12),
-                    DropdownButton<String>(
-                      value: selectedLanguage,
-                      items: ["العربية", "English"]
-                          .map((lang) => DropdownMenuItem(
-                                value: lang,
-                                child: Text(lang),
-                              ))
-                          .toList(),
-                      onChanged: (val) {
-                        setState(() => selectedLanguage = val!);
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: product1Controller,
-                  decoration: const InputDecoration(
-                    labelText: 'First Product Name',
-                    border: OutlineInputBorder(),
+        title: Text("Check for conflicts screen"),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  const Text("Language: "),
+                  const SizedBox(width: 12),
+                  DropdownButton<String>(
+                    value: selectedLanguage,
+                    items: ["العربية", "English"]
+                        .map(
+                          (lang) =>
+                              DropdownMenuItem(value: lang, child: Text(lang)),
+                        )
+                        .toList(),
+                    onChanged: (val) {
+                      setState(() => selectedLanguage = val!);
+                    },
                   ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: product1Controller,
+                decoration: const InputDecoration(
+                  labelText: 'First Product Name',
+                  border: OutlineInputBorder(),
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: product2Controller,
-                  decoration: const InputDecoration(
-                    labelText: 'Second Product Name',
-                    border: OutlineInputBorder(),
-                  ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: product2Controller,
+                decoration: const InputDecoration(
+                  labelText: 'Second Product Name',
+                  border: OutlineInputBorder(),
                 ),
-                const SizedBox(height: 12),
-                SizedBox(
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: PrimaryButton(
+                  onPressed: isLoading ? null : checkConflict,
+                  title: isLoading ? "Checking..." : "Check Conflict",
+                ),
+              ),
+              if (responseMessage != null) ...[
+                const SizedBox(height: 16),
+                Container(
                   width: double.infinity,
-                  child: PrimaryButton(
-                    onPressed: isLoading ? null : checkConflict,
-                    title: isLoading ? "Checking..." : "Check Conflict",
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.grey.shade300),
+                  ),
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    responseMessage!,
+                    style: Theme.of(context).textTheme.bodyLarge,
                   ),
                 ),
-                if (responseMessage != null) ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.grey.shade300),
-                    ),
-                    padding: const EdgeInsets.all(12),
-                    child: Text(
-                      responseMessage!,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                  )
-                ]
               ],
-            ),
+            ],
           ),
-        ));
+        ),
+      ),
+    );
   }
 
   @override
